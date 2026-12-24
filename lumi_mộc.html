@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumi Mộc — Góc Nhỏ Của Riêng Bạn</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Google Fonts cổ điển: Lora (in có chân) & Patrick Hand (viết tay) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Patrick+Hand&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        woodDark: '#2E241C',
+                        wood: '#3B2F26',
+                        woodLight: '#4E3E32',
+                        paper: '#F3EBDD',
+                        paperWarm: '#EBE0CC',
+                        paperEdge: '#D8C7AE',
+                        ink: '#2E251E',
+                        inkSoft: '#5F5044',
+                        moss: '#4A5D4E',
+                        mossDark: '#3A4A3E',
+                        terracotta: '#C26D4A',
+                        terracottaDark: '#A85334',
+                    },
+                    fontFamily: {
+                        serif: ['Lora', 'Georgia', 'serif'],
+                        hand: ['Patrick Hand', 'cursive'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Nền mặt bàn gỗ sồi cũ với họa tiết vân gỗ CSS tinh tế */
+        body {
+            background-color: #3B2F26;
+            background-image:
+                /* Ánh sáng mờ tự nhiên giữa bàn */
+                radial-gradient(ellipse at 50% 45%, rgba(255, 224, 178, 0.08) 0%, transparent 65%),
+                /* Vân gỗ ngang tinh tế */
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(255, 240, 220, 0.025) 0px,
+                    rgba(255, 240, 220, 0.025) 1px,
+                    transparent 1px,
+                    transparent 6px
+                ),
+                repeating-linear-gradient(
+                    2deg,
+                    rgba(20, 12, 6, 0.14) 0px,
+                    rgba(20, 12, 6, 0.14) 2px,
+                    transparent 2px,
+                    transparent 14px
+                ),
+                /* Sắc độ gỗ trầm chuyển nhẹ */
+                linear-gradient(135deg, #32261E 0%, #4E3E32 38%, #3B2F26 70%, #2C2119 100%);
+            background-attachment: fixed;
+            color: #2E251E;
+            font-family: 'Lora', serif;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Hiệu ứng vignette tối nhẹ ở viền bàn */
+        .desk-vignette {
+            pointer-events: none;
+            position: fixed;
+            inset: 0;
+            z-index: 25;
+            background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(18, 12, 8, 0.58) 100%);
+        }
+
+        /* Lớp ánh sáng vàng ấm của đèn bàn gốm cam đất */
+        #lampLightOverlay {
+            pointer-events: none;
+            position: fixed;
+            inset: 0;
+            z-index: 26;
+            opacity: 1;
+            transition: opacity 0.6s ease;
+            background: radial-gradient(
+                circle at 14% 12%,
+                rgba(255, 206, 130, 0.34) 0%,
+                rgba(240, 168, 90, 0.16) 28%,
+                rgba(194, 109, 74, 0.05) 52%,
+                rgba(18, 12, 8, 0.18) 85%
+            );
+            mix-blend-mode: soft-light;
+        }
+        #lampLightOverlay.off {
+            opacity: 0;
+        }
+        #lampNightDim {
+            pointer-events: none;
+            position: fixed;
+            inset: 0;
+            z-index: 24;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            background: rgba(16, 12, 10, 0.42);
+        }
+        #lampNightDim.on {
+            opacity: 1;
+        }
+
+        /* Tối ưu cảm ứng & đổ bóng sâu tự nhiên cho từng món đồ vật lý */
+        .desk-object {
+            position: relative;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+            box-shadow:
+                0 16px 32px rgba(10, 6, 3, 0.52),
+                0 6px 12px rgba(10, 6, 3, 0.36);
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .desk-object:hover {
+            transform: translateY(-4px) scale(1.02) rotate(0deg) !important;
+            box-shadow:
+                0 24px 44px rgba(10, 6, 3, 0.6),
+                0 10px 18px rgba(10, 6, 3, 0.4);
+            z-index: 15;
+        }
+        .desk-object:active {
+            transform: translateY(-1px) scale(0.985) !important;
+        }
+
+        /* Các góc nghiêng tự nhiên của đồ vật trên bàn */
+        .tilt-l-4 { transform: rotate(-3.5deg); }
+        .tilt-l-2 { transform: rotate(-2deg); }
+        .tilt-l-1 { transform: rotate(-1.2deg); }
+        .tilt-r-1 { transform: rotate(1.4deg); }
+        .tilt-r-2 { transform: rotate(2.4deg); }
+        .tilt-r-4 { transform: rotate(3.6deg); }
+
+        /* Chất liệu giấy ố vàng kem có thớ mờ */
+        .paper-texture {
+            background-color: #F3EBDD;
+            background-image:
+                radial-gradient(rgba(160, 130, 95, 0.08) 1px, transparent 0),
+                linear-gradient(180deg, rgba(255,250,240,0.4) 0%, rgba(220,202,175,0.22) 100%);
+            background-size: 18px 18px, 100% 100%;
+        }
+
+        /* Dòng kẻ mờ cho trang sổ tay */
+        .lined-page {
+            background-color: #F3EBDD;
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 29px,
+                rgba(130, 110, 88, 0.22) 30px
+            );
+            line-height: 30px;
+        }
+
+        /* Băng dính giấy washi dán góc */
+        .washi-tape {
+            position: absolute;
+            height: 22px;
+            background: rgba(235, 224, 204, 0.78);
+            border-left: 2px dashed rgba(180, 160, 130, 0.45);
+            border-right: 2px dashed rgba(180, 160, 130, 0.45);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.18);
+            pointer-events: none;
+        }
+
+        /* Khói trà bốc nhẹ */
+        @keyframes steamRise {
+            0% { transform: translateY(0) scaleX(1); opacity: 0; }
+            25% { opacity: 0.55; }
+            70% { opacity: 0.25; }
+            100% { transform: translateY(-28px) scaleX(1.35); opacity: 0; }
+        }
+        .steam {
+            animation: steamRise 3.2s infinite ease-in-out;
+        }
+        .steam-2 { animation-delay: 1.1s; }
+        .steam-3 { animation-delay: 2.1s; }
+
+        /* Họa tiết gáy sổ đôi trong modal */
+        .book-spine-shadow {
+            background: linear-gradient(90deg, rgba(60,40,20,0.16) 0%, rgba(60,40,20,0.03) 35%, transparent 50%, rgba(60,40,20,0.03) 65%, rgba(60,40,20,0.16) 100%);
+        }
+
+        /* Thanh cuộn cổ điển dịu mắt */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(74, 58, 44, 0.15); }
+        ::-webkit-scrollbar-thumb { background: rgba(130, 105, 82, 0.5); border-radius: 999px; }
+    </style>
+</head>
+<body class="min-h-screen relative selection:bg-terracotta/30 selection:text-ink">
+
+    <!-- Các lớp ánh sáng & vignette phủ toàn bàn -->
+    <div id="lampNightDim"></div>
+    <div class="desk-vignette"></div>
+    <div id="lampLightOverlay"></div>
+
+    <!-- Thông báo nhỏ (thay thế hoàn toàn alert) -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] hidden px-5 py-2.5 rounded-full bg-paper border border-wood/30 text-ink text-sm font-serif shadow-xl"></div>
+
+    <!-- KHÔNG GIAN MẶT BÀN GỖ POV -->
+    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 min-h-screen flex flex-col justify-between">
+
+        <!-- HÀNG TRÊN: ĐÈN BÀN (TRÁI) · TÊN BÀN & ĐỒNG HỒ · TỜ LỊCH XÉ & TÁCH TRÀ (PHẢI) -->
+        <header class="relative flex flex-wrap items-start justify-between gap-6 mb-8 sm:mb-10">
+
+            <!-- 1. ĐÈN BÀN GỐM CAM ĐẤT (góc trên trái) -->
+            <button id="lampBtn" type="button" aria-label="Bật/tắt đèn bàn"
+                class="desk-object tilt-l-2 rounded-full p-2 bg-woodDark/40 border border-paper/10 flex items-center gap-3 pr-5 group">
+                <div class="relative w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center">
+                    <!-- Quầng sáng ngay tại chao đèn -->
+                    <span id="lampBulbGlow" class="absolute inset-0 rounded-full bg-amber-300/35 blur-md transition-opacity duration-500"></span>
+                    <svg viewBox="0 0 80 80" class="w-full h-full relative z-10 drop-shadow-lg">
+                        <!-- Chân đế gỗ/đồng -->
+                        <ellipse cx="40" cy="40" rx="34" ry="34" fill="#A85334" stroke="#6E331F" stroke-width="2"/>
+                        <ellipse cx="40" cy="40" rx="28" ry="28" fill="#C26D4A"/>
+                        <ellipse cx="40" cy="40" rx="18" ry="18" fill="#D98B66"/>
+                        <!-- Bóng đèn nhìn từ trên xuống -->
+                        <circle id="lampBulbCenter" cx="40" cy="40" r="9" fill="#FFF3C4"/>
+                        <circle cx="40" cy="40" r="3" fill="#FFFFFF" opacity="0.9"/>
+                    </svg>
+                </div>
+                <div class="text-left">
+                    <div class="font-serif text-paper text-sm sm:text-base font-medium tracking-wide">Đèn bàn gốm</div>
+                    <div id="lampStatusText" class="font-hand text-amber-200/90 text-base leading-none mt-0.5">Đang bật ấm áp</div>
+                </div>
+            </button>
+
+            <!-- TÊN GÓC NHỎ (viết nhẹ như chữ khắc gỗ) -->
+            <div class="order-3 sm:order-2 w-full sm:w-auto text-center sm:mt-2 select-none">
+                <h1 class="font-serif text-3xl sm:text-4xl font-semibold tracking-wider text-paper drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">
+                    Lumi Mộc
+                </h1>
+                <p id="greetingText" class="font-hand text-lg sm:text-xl text-paperWarm/85 mt-0.5">
+                    một góc nhỏ yên tĩnh của riêng mình
+                </p>
+            </div>
+
+            <!-- 5. TỜ LỊCH XÉ CỔ ĐIỂN (góc trên phải) -->
+            <button id="openCalendarBtn" type="button"
+                class="order-2 sm:order-3 desk-object tilt-r-2 paper-texture w-28 sm:w-32 rounded-sm border border-paperEdge overflow-hidden text-center relative">
+                <!-- Đỉnh lịch đỏ gạch có lỗ đinh -->
+                <div class="bg-terracottaDark text-paper py-1.5 px-2 flex flex-col items-center border-b-2 border-dashed border-paper/40">
+                    <span class="w-2.5 h-2.5 rounded-full bg-woodDark border border-paper/40 mb-0.5"></span>
+                    <span id="calTearMonth" class="font-serif text-[11px] uppercase tracking-widest">Tháng 12, 2026</span>
+                </div>
+                <div class="py-2.5 px-2">
+                    <div id="calTearDay" class="font-serif text-4xl sm:text-5xl font-bold text-terracottaDark leading-none">23</div>
+                    <div id="calTearWeekday" class="font-hand text-base text-inkSoft mt-1">Thứ Tư</div>
+                </div>
+                <div class="bg-paperWarm/90 border-t border-paperEdge py-1 text-[11px] font-serif text-inkSoft">
+                    <span id="calTearCountdown">Lịch & đếm ngược</span>
+                </div>
+            </button>
+        </header>
+
+        <!-- KHÔNG GIAN CHÍNH GIỮA BÀN: BỐ CỤC TỰ DO, NGHIÊNG NHẸ NHƯ ĐỒ VẬT THẬT -->
+        <main class="relative flex-1 my-2 sm:my-4 flex flex-col gap-10 lg:block lg:min-h-[540px]">
+
+            <!-- 2. CUỐN SỔ TAY VẢI XANH RÊU DÀY (Trung tâm hơi lệch trái) -->
+            <button id="openJournalBtn" type="button"
+                class="desk-object tilt-l-1 lg:absolute lg:top-8 lg:left-[18%] w-full max-w-[330px] sm:max-w-[360px] mx-auto lg:mx-0 min-h-[245px] sm:min-h-[270px] rounded-r-xl rounded-l-sm bg-moss border-l-[14px] border-mossDark p-6 text-left flex flex-col justify-between relative overflow-hidden">
+                <!-- Họa tiết vải dệt nhẹ -->
+                <div class="absolute inset-0 opacity-15 pointer-events-none"
+                    style="background-image: repeating-linear-gradient(45deg, #fff 0, #fff 1px, transparent 1px, transparent 5px), repeating-linear-gradient(-45deg, #000 0, #000 1px, transparent 1px, transparent 5px);">
+                </div>
+                <!-- Dây ruy-băng đánh dấu trang -->
+                <div class="absolute top-0 right-8 w-3.5 h-16 bg-terracotta shadow-md" style="clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);"></div>
+                <!-- Nhãn giấy kem dán trên bìa sổ -->
+                <div class="relative z-10 paper-texture border border-paperEdge rounded-sm px-4 py-3 shadow-inner max-w-[230px]">
+                    <div class="text-[10px] uppercase tracking-[0.2em] text-inkSoft font-serif">Nhật ký riêng</div>
+                    <h2 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-0.5">Sổ Tay Mộc</h2>
+                    <p class="font-hand text-base text-inkSoft mt-1 leading-snug">“Viết lại vài dòng cho lòng nhẹ tênh...”</p>
+                </div>
+                <div class="relative z-10 flex items-center justify-between text-paper/85 font-serif text-xs mt-6 pt-3 border-t border-paper/15">
+                    <span id="journalCountLabel">0 trang đã viết</span>
+                    <span class="font-hand text-base text-paper">Chạm để mở sổ →</span>
+                </div>
+            </button>
+
+            <!-- 3. MẢNH GIẤY NOTE XÉ TAY DÁN BẰNG BĂNG DÍNH WASHI (Góc trái phía dưới) -->
+            <div class="desk-object tilt-r-1 lg:absolute lg:top-60 lg:left-[2%] w-full max-w-[250px] mx-auto lg:mx-0 paper-texture rounded-sm border border-paperEdge p-4 pt-6 text-left relative">
+                <!-- Băng dính giấy washi -->
+                <span class="washi-tape w-24 -top-2.5 left-1/2 -translate-x-1/2 -rotate-2"></span>
+                <div class="flex items-center justify-between border-b border-dashed border-inkSoft/35 pb-1.5 mb-2.5">
+                    <h3 class="font-hand text-2xl text-ink font-semibold leading-none">Việc hôm nay</h3>
+                    <span id="todoProgress" class="font-hand text-base text-terracottaDark">0/0</span>
+                </div>
+                <ul id="miniTodoList" class="space-y-1.5 font-hand text-lg text-ink max-h-32 overflow-y-auto pr-1"></ul>
+                <button id="openTodoBtn" type="button"
+                    class="mt-3 w-full py-2 rounded-sm bg-paperWarm hover:bg-paperEdge/70 border border-paperEdge font-hand text-base text-inkSoft text-center transition-colors">
+                    + Ghi thêm / chạm xem hết
+                </button>
+            </div>
+
+            <!-- 7. TẤM ẢNH POLAROID KẸP GỖ (Bên phải phía trên) -->
+            <button id="openPolaroidBtn" type="button"
+                class="desk-object tilt-r-4 lg:absolute lg:top-2 lg:right-[14%] w-52 sm:w-56 mx-auto lg:mx-0 bg-paper p-2.5 pb-4 rounded-sm border border-paperEdge text-center relative">
+                <!-- Kẹp gỗ/băng dính góc -->
+                <span class="washi-tape w-16 -top-2.5 -left-2 -rotate-[22deg]"></span>
+                <div class="w-full h-36 sm:h-40 bg-wood/20 border border-paperEdge overflow-hidden flex items-center justify-center relative">
+                    <img id="deskPolaroidImg" src="" alt="Polaroid" class="hidden w-full h-full object-cover"/>
+                    <div id="deskPolaroidPlaceholder" class="p-3 text-center text-inkSoft">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="mx-auto opacity-60 mb-1">
+                            <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
+                        </svg>
+                        <span class="font-hand text-sm">Chạm để ghim ảnh</span>
+                    </div>
+                </div>
+                <p id="deskPolaroidCaption" class="font-hand text-lg text-ink mt-2.5 italic truncate">Chiều nắng nhạt...</p>
+            </button>
+
+            <!-- 4. HŨ THỦY TINH ĐỰNG MẢNH GIẤY CUỘN (Góc phải giữa) -->
+            <button id="openJarBtn" type="button"
+                class="desk-object tilt-l-4 lg:absolute lg:top-48 lg:right-[2%] w-44 sm:w-48 mx-auto lg:mx-0 rounded-3xl p-4 bg-paper/15 backdrop-blur-[2px] border-2 border-paper/35 text-center relative overflow-hidden">
+                <!-- Nắp bần gỗ -->
+                <div class="w-20 h-4 mx-auto -mt-4 mb-2 rounded-b-md bg-amber-800/80 border-b border-woodDark shadow-md"></div>
+                <div class="relative h-24 flex items-center justify-center">
+                    <!-- Các mảnh giấy cuộn màu kem, rêu, cam đất bên trong hũ -->
+                    <span class="absolute left-4 bottom-2 w-8 h-3 rounded-sm bg-paper rotate-12 border border-paperEdge shadow-sm"></span>
+                    <span class="absolute right-5 bottom-3 w-9 h-3 rounded-sm bg-terracotta/85 -rotate-12 shadow-sm"></span>
+                    <span class="absolute left-9 bottom-7 w-8 h-3 rounded-sm bg-moss/85 -rotate-6 shadow-sm"></span>
+                    <span class="absolute right-7 bottom-9 w-8 h-3 rounded-sm bg-paperWarm rotate-24 shadow-sm"></span>
+                    <span class="absolute left-6 bottom-12 w-7 h-3 rounded-sm bg-paper rotate-[32deg] shadow-sm"></span>
+                </div>
+                <div class="font-serif text-paper text-sm font-medium drop-shadow">Hũ Suy Ngẫm</div>
+                <div id="jarCountLabel" class="font-hand text-amber-200/90 text-base">Chạm rút 1 mảnh giấy</div>
+            </button>
+
+            <!-- 8. ĐỒNG HỒ CÁT GỖ & ĐỒNG (Dưới trung tâm hơi phải) -->
+            <button id="openPomodoroBtn" type="button"
+                class="desk-object tilt-r-2 lg:absolute lg:bottom-8 lg:left-[47%] w-48 sm:w-52 mx-auto lg:mx-0 rounded-2xl bg-woodDark/80 border-2 border-amber-700/50 p-3.5 text-center flex items-center gap-3">
+                <div class="w-12 h-14 shrink-0 flex items-center justify-center">
+                    <svg viewBox="0 0 48 64" class="w-full h-full drop-shadow">
+                        <rect x="6" y="3" width="36" height="5" rx="2" fill="#A85334"/>
+                        <rect x="6" y="56" width="36" height="5" rx="2" fill="#A85334"/>
+                        <path d="M12 8 C12 24, 22 28, 22 32 C22 36, 12 40, 12 56 L36 56 C36 40, 26 36, 26 32 C26 28, 36 24, 36 8 Z"
+                              fill="rgba(243,235,221,0.22)" stroke="#D9B99B" stroke-width="1.8"/>
+                        <!-- Cát vàng ấm -->
+                        <path d="M16 18 L32 18 L24 30 Z" fill="#E3B375" opacity="0.85"/>
+                        <path d="M15 55 L33 55 L24 44 Z" fill="#E3B375" opacity="0.9"/>
+                    </svg>
+                </div>
+                <div class="text-left">
+                    <div class="font-serif text-[11px] uppercase tracking-wider text-amber-200/80">Đồng hồ cát</div>
+                    <div id="deskPomoTime" class="font-serif text-2xl font-bold text-paper leading-tight">25:00</div>
+                    <div id="deskPomoState" class="font-hand text-sm text-paperWarm/80">Tập trung nhẹ</div>
+                </div>
+            </button>
+
+            <!-- 6. CHỒNG SÁCH NHỎ CŨ BUỘC DÂY THỪNG (Dưới trái/giữa) -->
+            <button id="openShelfBtn" type="button"
+                class="desk-object tilt-l-2 lg:absolute lg:bottom-2 lg:left-[24%] w-56 sm:w-60 mx-auto lg:mx-0 rounded-md text-left relative">
+                <!-- Quyển trên cùng -->
+                <div class="bg-paperWarm border-2 border-paperEdge rounded-r-md rounded-l-sm px-4 py-3 relative shadow-md">
+                    <!-- Dây thừng buộc chữ thập -->
+                    <div class="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-1.5 bg-amber-800/75 shadow-sm"></div>
+                    <div class="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-1.5 bg-amber-800/75 shadow-sm"></div>
+                    <div class="relative z-10 bg-paper/95 px-2.5 py-1 inline-block rounded-sm border border-paperEdge">
+                        <div class="font-serif text-sm font-semibold text-ink">Chồng Sách Cũ</div>
+                        <div id="deskShelfCount" class="font-hand text-sm text-inkSoft">0 cuốn & trích dẫn</div>
+                    </div>
+                </div>
+                <!-- Gáy các quyển sách dưới -->
+                <div class="h-3 bg-mossDark rounded-b-sm mx-1 border-t border-black/20"></div>
+                <div class="h-3 bg-terracottaDark rounded-b-sm mx-2 border-t border-black/20"></div>
+            </button>
+
+            <!-- 9. SỔ NHỎ BÌA NÂU ĐÓNG DẤU SÁP (Tâm trạng & Thói quen) -->
+            <button id="openMoodBtn" type="button"
+                class="desk-object tilt-r-1 lg:absolute lg:bottom-6 lg:right-[14%] w-48 sm:w-52 mx-auto lg:mx-0 bg-[#5A3E2B] border-l-8 border-[#3F2A1C] rounded-r-lg rounded-l-sm p-4 text-left relative">
+                <!-- Con dấu sáp đỏ gạch -->
+                <div class="absolute -right-2 -top-2 w-11 h-11 rounded-full bg-terracottaDark border-2 border-terracotta shadow-lg flex items-center justify-center text-lg">
+                    <span id="deskMoodEmoji">🌿</span>
+                </div>
+                <div class="font-serif text-[10px] uppercase tracking-widest text-paperWarm/70">Dấu ấn mỗi ngày</div>
+                <div class="font-serif text-base font-semibold text-paper mt-0.5">Tâm Trạng</div>
+                <div id="deskHabitLabel" class="font-hand text-base text-amber-200/90 mt-1">0/4 thói quen</div>
+            </button>
+
+            <!-- 10. TÁCH TRÀ GỐM BỐC KHÓI & TIẾNG MƯA RƠI (Góc dưới cùng bên phải) -->
+            <div class="desk-object tilt-l-1 lg:absolute lg:bottom-4 lg:right-[0%] w-44 mx-auto lg:mx-0 rounded-full p-2 flex flex-col items-center bg-woodDark/30 border border-paper/10">
+                <button id="teaBtn" type="button" class="relative flex flex-col items-center group">
+                    <!-- Làn khói trắng mờ -->
+                    <div class="flex gap-1.5 h-5 items-end mb-[-4px] pointer-events-none">
+                        <span class="steam w-1.5 h-4 rounded-full bg-paper/45 blur-[2px]"></span>
+                        <span class="steam steam-2 w-1.5 h-5 rounded-full bg-paper/55 blur-[2px]"></span>
+                        <span class="steam steam-3 w-1.5 h-4 rounded-full bg-paper/40 blur-[2px]"></span>
+                    </div>
+                    <!-- Tách trà nhìn từ trên xuống -->
+                    <div class="w-16 h-16 rounded-full bg-paperWarm border-4 border-paperEdge shadow-inner flex items-center justify-center relative">
+                        <div class="w-12 h-12 rounded-full bg-[#7A4B2A] shadow-inner border border-[#5C361C]"></div>
+                        <!-- Quai tách -->
+                        <div class="absolute -right-3 top-1/2 -translate-y-1/2 w-4 h-6 rounded-r-full border-4 border-l-0 border-paperWarm"></div>
+                    </div>
+                </button>
+                <div class="mt-2 flex items-center gap-1.5">
+                    <button id="rainToggleBtn" type="button"
+                        class="px-3 py-1.5 rounded-full bg-moss hover:bg-mossDark text-paper font-hand text-sm transition-colors shadow">
+                        🌧 Bật mưa
+                    </button>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Dòng nhắc nhỏ cuối bàn -->
+        <footer class="text-center mt-8 lg:mt-4 relative z-10 select-none">
+            <p class="font-hand text-base text-paper/65">
+                chạm vào từng món đồ trên bàn để mở ra góc riêng · mọi thứ tự lưu trên máy của bạn
+            </p>
+        </footer>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- CÁC HỘP THOẠI / MODAL MÔ PHỎNG ĐÚNG CHẤT LIỆU TỪNG MÓN ĐỒ        -->
+    <!-- ================================================================ -->
+
+    <!-- MODAL: SỔ TAY NHẬT KÝ MỞ ĐÔI (2 trang có gáy ở giữa) -->
+    <div id="journalModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/65 backdrop-blur-[3px]">
+        <div class="w-full max-w-4xl max-h-[90vh] rounded-xl bg-mossDark p-2 sm:p-3 shadow-2xl border border-moss flex flex-col">
+            <div class="flex items-center justify-between px-3 py-2 text-paper">
+                <span class="font-serif text-lg">Cuốn Sổ Tay Vải Xanh Rêu</span>
+                <button data-close="journalModal" type="button" class="w-10 h-10 rounded-full bg-paper/15 hover:bg-paper/25 text-lg">✕</button>
+            </div>
+            <div class="flex-1 overflow-y-auto grid grid-cols-1 md:grid-cols-2 rounded-lg overflow-hidden relative book-spine-shadow bg-paper">
+                <!-- Trang trái: Viết mới -->
+                <form id="journalForm" class="lined-page p-5 sm:p-7 flex flex-col border-b md:border-b-0 md:border-r border-paperEdge">
+                    <div class="flex items-center justify-between mb-2">
+                        <span id="journalTodayDate" class="font-hand text-lg text-terracottaDark">Hôm nay</span>
+                        <span class="text-xs font-serif text-inkSoft">Trang viết mới</span>
+                    </div>
+                    <input id="journalTitle" type="text" placeholder="Tựa đề nhẹ cho ngày hôm nay..."
+                        class="w-full bg-transparent border-b border-dashed border-inkSoft/40 py-1 font-serif text-lg font-semibold text-ink focus:outline-none mb-2"/>
+                    <textarea id="journalBody" rows="7" required placeholder="Hôm nay bạn đã nghĩ gì, thấy gì, hay muốn giữ lại điều gì..."
+                        class="w-full flex-1 bg-transparent font-hand text-xl text-ink focus:outline-none resize-none leading-[30px]"></textarea>
+                    <button type="submit" class="mt-3 self-end px-6 py-2.5 rounded-full bg-moss hover:bg-mossDark text-paper font-serif text-sm shadow">
+                        Lưu trang viết
+                    </button>
+                </form>
+                <!-- Trang phải: Những trang đã viết -->
+                <div class="paper-texture p-5 sm:p-7 flex flex-col max-h-[55vh] md:max-h-none overflow-y-auto">
+                    <div class="font-serif text-sm uppercase tracking-wider text-inkSoft border-b border-paperEdge pb-2 mb-3">
+                        Những trang đã lưu
+                    </div>
+                    <div id="journalList" class="space-y-4"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: MẢNH GIẤY NOTE TO-DO LIST -->
+    <div id="todoModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-[3px]">
+        <div class="w-full max-w-md paper-texture rounded-sm border-2 border-paperEdge p-6 relative shadow-2xl">
+            <span class="washi-tape w-28 -top-3 left-1/2 -translate-x-1/2 -rotate-1"></span>
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="font-hand text-3xl text-ink font-semibold">Việc cần làm hôm nay</h2>
+                <button data-close="todoModal" type="button" class="w-9 h-9 rounded-full bg-paperEdge/50 hover:bg-paperEdge text-ink">✕</button>
+            </div>
+            <form id="todoForm" class="flex gap-2 mb-4">
+                <input id="todoInput" type="text" placeholder="Viết thêm việc nhỏ..." required
+                    class="flex-1 bg-paper border-b-2 border-inkSoft/40 px-3 py-2 font-hand text-xl text-ink focus:outline-none"/>
+                <button type="submit" class="px-5 py-2 rounded-sm bg-terracotta hover:bg-terracottaDark text-paper font-hand text-lg">Thêm</button>
+            </form>
+            <ul id="fullTodoList" class="space-y-2 max-h-64 overflow-y-auto pr-1 font-hand text-xl"></ul>
+        </div>
+    </div>
+
+    <!-- MODAL: HŨ SUY NGẪM -->
+    <div id="jarModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-[3px]">
+        <div class="w-full max-w-lg paper-texture rounded-xl border-2 border-paperEdge p-6 shadow-2xl relative text-center">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="font-serif text-xl font-semibold text-ink">Hũ Thủy Tinh Suy Ngẫm</h2>
+                <button data-close="jarModal" type="button" class="w-9 h-9 rounded-full bg-paperEdge/50 hover:bg-paperEdge text-ink">✕</button>
+            </div>
+            <div class="bg-paperWarm border border-dashed border-inkSoft/40 rounded-lg p-6 mb-4 min-h-[120px] flex items-center justify-center">
+                <p id="jarQuoteText" class="font-serif italic text-lg sm:text-xl text-ink leading-relaxed">
+                    Chạm nút bên dưới để rút một mảnh giấy cuộn nhé.
+                </p>
+            </div>
+            <button id="drawQuoteBtn" type="button" class="px-6 py-2.5 rounded-full bg-terracotta hover:bg-terracottaDark text-paper font-serif text-sm shadow mb-5">
+                Rút một mảnh giấy khác
+            </button>
+            <form id="addQuoteForm" class="flex flex-col sm:flex-row gap-2 pt-4 border-t border-paperEdge">
+                <input id="newQuoteInput" type="text" placeholder="Tự bỏ thêm một câu tâm đắc vào hũ..." required
+                    class="flex-1 bg-paper border border-paperEdge rounded-lg px-3.5 py-2.5 font-hand text-lg text-ink focus:outline-none"/>
+                <button type="submit" class="px-5 py-2.5 rounded-lg bg-moss hover:bg-mossDark text-paper font-serif text-sm shrink-0">Bỏ vào hũ</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: LỊCH XÉ & ĐẾM NGƯỢC -->
+    <div id="calendarModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/65 backdrop-blur-[3px]">
+        <div class="w-full max-w-3xl max-h-[90vh] paper-texture rounded-lg border-2 border-paperEdge overflow-hidden flex flex-col shadow-2xl">
+            <div class="bg-terracottaDark text-paper px-5 py-3 flex items-center justify-between">
+                <h2 class="font-serif text-lg font-medium">Lịch Xé Cổ Điển & Đếm Ngược</h2>
+                <button data-close="calendarModal" type="button" class="w-9 h-9 rounded-full bg-paper/20 hover:bg-paper/30">✕</button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-5 grid grid-cols-1 md:grid-cols-12 gap-6">
+                <div class="md:col-span-7">
+                    <div class="flex items-center justify-between mb-3">
+                        <button id="prevMonthBtn" type="button" class="px-3 py-1.5 rounded bg-paperWarm border border-paperEdge font-serif text-sm">←</button>
+                        <span id="calModalTitle" class="font-serif text-lg font-semibold text-ink">Tháng 12, 2026</span>
+                        <button id="nextMonthBtn" type="button" class="px-3 py-1.5 rounded bg-paperWarm border border-paperEdge font-serif text-sm">→</button>
+                    </div>
+                    <div class="grid grid-cols-7 gap-1 text-center text-xs font-serif text-inkSoft mb-1">
+                        <div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div><div>CN</div>
+                    </div>
+                    <div id="calGrid" class="grid grid-cols-7 gap-1 text-center font-serif text-sm"></div>
+                </div>
+                <div class="md:col-span-5 border-t md:border-t-0 md:border-l border-paperEdge pt-4 md:pt-0 md:pl-5">
+                    <h3 class="font-serif text-sm font-semibold uppercase tracking-wider text-inkSoft mb-2">Ghim ngày quan trọng</h3>
+                    <form id="milestoneForm" class="space-y-2 mb-4">
+                        <input id="milestoneTitle" type="text" placeholder="Tên ngày đặc biệt..." required
+                            class="w-full bg-paper border border-paperEdge rounded px-3 py-2 font-hand text-lg focus:outline-none"/>
+                        <input id="milestoneDate" type="date" required
+                            class="w-full bg-paper border border-paperEdge rounded px-3 py-2 font-serif text-sm focus:outline-none"/>
+                        <button type="submit" class="w-full py-2 rounded bg-terracotta text-paper font-serif text-sm hover:bg-terracottaDark">Ghim lên lịch</button>
+                    </form>
+                    <div id="milestonesList" class="space-y-2 max-h-48 overflow-y-auto"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CHỒNG SÁCH CŨ (Kệ sách nhỏ) -->
+    <div id="shelfModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/65 backdrop-blur-[3px]">
+        <div class="w-full max-w-2xl max-h-[90vh] paper-texture rounded-lg border-2 border-paperEdge overflow-hidden flex flex-col shadow-2xl">
+            <div class="bg-mossDark text-paper px-5 py-3 flex items-center justify-between">
+                <h2 class="font-serif text-lg">Chồng Sách Nhỏ & Trích Dẫn</h2>
+                <button data-close="shelfModal" type="button" class="w-9 h-9 rounded-full bg-paper/20">✕</button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-4">
+                <form id="shelfForm" class="flex flex-col sm:flex-row gap-2">
+                    <input id="shelfInput" type="text" placeholder="Tên sách, phim hoặc trích dẫn hay..." required
+                        class="flex-1 bg-paper border border-paperEdge rounded px-3 py-2 font-hand text-lg focus:outline-none"/>
+                    <select id="shelfCat" class="bg-paper border border-paperEdge rounded px-3 py-2 font-serif text-sm">
+                        <option value="Sách">Sách</option>
+                        <option value="Phim">Phim</option>
+                        <option value="Trích dẫn">Trích dẫn</option>
+                    </select>
+                    <button type="submit" class="px-5 py-2 rounded bg-moss text-paper font-serif text-sm">Lưu</button>
+                </form>
+                <div id="shelfList" class="space-y-2.5 max-h-72 overflow-y-auto"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: KHUNG ẢNH POLAROID -->
+    <div id="polaroidModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-[3px]">
+        <div class="w-full max-w-md bg-paper p-5 rounded-sm border-2 border-paperEdge shadow-2xl relative">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="font-serif text-lg font-semibold text-ink">Tấm Ảnh Polaroid</h2>
+                <button data-close="polaroidModal" type="button" class="w-9 h-9 rounded-full bg-paperEdge/50 text-ink">✕</button>
+            </div>
+            <div class="bg-paperWarm border border-paperEdge p-2 pb-4 mb-4 text-center">
+                <div class="w-full h-56 bg-wood/15 flex items-center justify-center overflow-hidden">
+                    <img id="modalPolaroidImg" src="" alt="" class="hidden w-full h-full object-cover"/>
+                    <span id="modalPolaroidEmpty" class="font-hand text-lg text-inkSoft">Chưa có ảnh nào được chọn</span>
+                </div>
+                <p id="modalPolaroidCapPreview" class="font-hand text-xl italic text-ink mt-3">Chiều nắng nhạt...</p>
+            </div>
+            <form id="polaroidForm" class="space-y-3">
+                <label class="block w-full py-2.5 px-4 text-center rounded border border-dashed border-inkSoft/50 bg-paperWarm font-serif text-sm cursor-pointer hover:bg-paperEdge/50">
+                    Chọn ảnh từ máy của bạn
+                    <input id="polaroidFile" type="file" accept="image/*" class="hidden"/>
+                </label>
+                <input id="polaroidCaptionInput" type="text" maxlength="60" placeholder="Dòng chú thích viết tay nghiêng..."
+                    class="w-full bg-paper border-b border-inkSoft/40 px-2 py-1.5 font-hand text-xl text-center focus:outline-none"/>
+                <button type="submit" class="w-full py-2.5 rounded bg-terracotta hover:bg-terracottaDark text-paper font-serif text-sm">Ghim lên mặt bàn</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: ĐỒNG HỒ CÁT POMODORO -->
+    <div id="pomodoroModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-[3px]">
+        <div class="w-full max-w-sm paper-texture rounded-xl border-2 border-paperEdge p-6 shadow-2xl text-center">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="font-serif text-lg font-semibold text-ink">Đồng Hồ Cát Tập Trung</h2>
+                <button data-close="pomodoroModal" type="button" class="w-9 h-9 rounded-full bg-paperEdge/50 text-ink">✕</button>
+            </div>
+            <div class="inline-flex rounded-full bg-paperWarm p-1 border border-paperEdge mb-4">
+                <button id="pomoMode25" type="button" class="px-4 py-1.5 rounded-full bg-terracotta text-paper font-serif text-xs">25p tập trung</button>
+                <button id="pomoMode5" type="button" class="px-4 py-1.5 rounded-full text-inkSoft font-serif text-xs">5p nghỉ ngơi</button>
+            </div>
+            <div id="pomoModalDisplay" class="font-serif text-6xl font-bold text-ink tracking-wider my-3">25:00</div>
+            <p id="pomoModalNote" class="font-hand text-lg text-inkSoft mb-5">Giữ lòng tĩnh lặng và làm từng việc nhỏ.</p>
+            <div class="flex justify-center gap-3">
+                <button id="pomoStartBtn" type="button" class="px-6 py-2.5 rounded-full bg-moss hover:bg-mossDark text-paper font-serif text-sm shadow">Bắt đầu</button>
+                <button id="pomoResetBtn" type="button" class="px-5 py-2.5 rounded-full bg-paperWarm border border-paperEdge text-ink font-serif text-sm">Đặt lại</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: SỔ NHỎ TÂM TRẠNG & THÓI QUEN -->
+    <div id="moodModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/65 backdrop-blur-[3px]">
+        <div class="w-full max-w-lg max-h-[90vh] paper-texture rounded-lg border-2 border-paperEdge overflow-hidden flex flex-col shadow-2xl">
+            <div class="bg-[#5A3E2B] text-paper px-5 py-3 flex items-center justify-between">
+                <h2 class="font-serif text-lg">Sổ Nhỏ Tâm Trạng & Thói Quen</h2>
+                <button data-close="moodModal" type="button" class="w-9 h-9 rounded-full bg-paper/20">✕</button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-5">
+                <div>
+                    <h3 class="font-serif text-sm font-semibold text-inkSoft mb-2.5">Hôm nay bạn cảm thấy thế nào?</h3>
+                    <div id="moodChoices" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+                </div>
+                <div>
+                    <h3 class="font-serif text-sm font-semibold text-inkSoft mb-2.5">Thói quen nhỏ hôm nay</h3>
+                    <div id="habitList" class="space-y-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            // ================= TIỆN ÍCH CHUNG & LOCALSTORAGE =================
+            const KEYS = {
+                lamp: 'lm_v2_lamp',
+                journals: 'lm_v2_journals',
+                todos: 'lm_v2_todos',
+                quotes: 'lm_v2_quotes',
+                milestones: 'lm_v2_milestones',
+                shelf: 'lm_v2_shelf',
+                polaroid: 'lm_v2_polaroid',
+                moods: 'lm_v2_moods',
+                habits: 'lm_v2_habits'
+            };
+
+            function load(key, fallback) {
+                try {
+                    const raw = localStorage.getItem(key);
+                    return raw ? JSON.parse(raw) : fallback;
+                } catch { return fallback; }
+            }
+            function save(key, val) {
+                try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+            }
+            function showToast(msg) {
+                const el = document.getElementById('toast');
+                el.textContent = msg;
+                el.classList.remove('hidden');
+                clearTimeout(window.__toastTimer);
+                window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+            }
+            function todayKey() {
+                const d = new Date();
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            }
+            function esc(str) {
+                return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+            }
+
+            // Mở / đóng modal
+            function openModal(id) {
+                const m = document.getElementById(id);
+                if (!m) return;
+                m.classList.remove('hidden');
+                m.classList.add('flex');
+            }
+            function closeModal(id) {
+                const m = document.getElementById(id);
+                if (!m) return;
+                m.classList.add('hidden');
+                m.classList.remove('flex');
+            }
+            document.querySelectorAll('[data-close]').forEach(btn => {
+                btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close')));
+            });
+            document.querySelectorAll('.fixed.inset-0.z-50').forEach(overlay => {
+                overlay.addEventListener('click', e => {
+                    if (e.target === overlay) closeModal(overlay.id);
+                });
+            });
+
+            // Lời chào theo giờ
+            const hour = new Date().getHours();
+            const greetingEl = document.getElementById('greetingText');
+            if (hour < 11) greetingEl.textContent = 'sớm mai an lành bên tách trà ấm';
+            else if (hour < 14) greetingEl.textContent = 'buổi trưa chậm rãi và yên bình';
+            else if (hour < 18) greetingEl.textContent = 'chiều muộn dịu dàng, nắng vương góc bàn';
+            else greetingEl.textContent = 'đêm yên tĩnh, một góc nhỏ của riêng mình';
+
+            // ================= 1. ĐÈN BÀN GỐM CAM ĐẤT =================
+            const lampBtn = document.getElementById('lampBtn');
+            const lampLightOverlay = document.getElementById('lampLightOverlay');
+            const lampNightDim = document.getElementById('lampNightDim');
+            const lampBulbGlow = document.getElementById('lampBulbGlow');
+            const lampBulbCenter = document.getElementById('lampBulbCenter');
+            const lampStatusText = document.getElementById('lampStatusText');
+
+            let lampOn = load(KEYS.lamp, true);
+            function renderLamp() {
+                lampLightOverlay.classList.toggle('off', !lampOn);
+                lampNightDim.classList.toggle('on', !lampOn);
+                lampBulbGlow.style.opacity = lampOn ? '1' : '0';
+                lampBulbCenter.setAttribute('fill', lampOn ? '#FFF3C4' : '#7A6B60');
+                lampStatusText.textContent = lampOn ? 'Đang bật ấm áp' : 'Đã tắt đèn';
+            }
+            lampBtn.addEventListener('click', () => {
+                lampOn = !lampOn;
+                save(KEYS.lamp, lampOn);
+                renderLamp();
+            });
+            renderLamp();
+
+            // ================= 2. CUỐN SỔ TAY XANH RÊU =================
+            let journals = load(KEYS.journals, []);
+            const journalForm = document.getElementById('journalForm');
+            const journalList = document.getElementById('journalList');
+            const journalCountLabel = document.getElementById('journalCountLabel');
+            document.getElementById('journalTodayDate').textContent = new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+            function renderJournals() {
+                journalCountLabel.textContent = `${journals.length} trang đã viết`;
+                journalList.innerHTML = journals.length === 0
+                    ? `<p class="font-hand text-lg text-inkSoft italic">Chưa có trang viết nào. Hãy bắt đầu từ dòng đầu tiên hôm nay nhé.</p>`
+                    : journals.map(j => `
+                        <article class="border-b border-dashed border-inkSoft/30 pb-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <h4 class="font-serif font-semibold text-ink">${esc(j.title || 'Không đề')}</h4>
+                                <button type="button" data-del-j="${j.id}" class="text-xs text-inkSoft hover:text-terracottaDark">Xóa</button>
+                            </div>
+                            <div class="text-[11px] font-serif text-terracottaDark mb-1">${esc(j.date)}</div>
+                            <p class="font-hand text-lg text-ink whitespace-pre-line leading-snug">${esc(j.body)}</p>
+                        </article>
+                    `).join('');
+                journalList.querySelectorAll('[data-del-j]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        journals = journals.filter(x => String(x.id) !== btn.getAttribute('data-del-j'));
+                        save(KEYS.journals, journals);
+                        renderJournals();
+                    });
+                });
+            }
+            document.getElementById('openJournalBtn').addEventListener('click', () => { renderJournals(); openModal('journalModal'); });
+            journalForm.addEventListener('submit', e => {
+                e.preventDefault();
+                const title = document.getElementById('journalTitle').value.trim();
+                const body = document.getElementById('journalBody').value.trim();
+                if (!body) return;
+                journals.unshift({ id: Date.now(), title, body, date: new Date().toLocaleDateString('vi-VN') });
+                save(KEYS.journals, journals);
+                journalForm.reset();
+                renderJournals();
+                showToast('Đã lưu một trang sổ tay mới');
+            });
+            renderJournals();
+
+            // ================= 3. GIẤY NOTE TO-DO LIST =================
+            let todos = load(KEYS.todos, [
+                { id: 1, text: 'Pha một tách trà ấm', done: false },
+                { id: 2, text: 'Đọc 10 trang sách trước khi ngủ', done: false }
+            ]);
+            function renderTodos() {
+                const doneCount = todos.filter(t => t.done).length;
+                document.getElementById('todoProgress').textContent = `${doneCount}/${todos.length}`;
+                const mini = document.getElementById('miniTodoList');
+                mini.innerHTML = todos.slice(0, 4).map(t => `
+                    <li class="flex items-center gap-2 cursor-pointer" data-toggle-todo="${t.id}">
+                        <span class="w-4 h-4 rounded-sm border border-inkSoft/50 flex items-center justify-center text-xs shrink-0 ${t.done ? 'bg-moss text-paper border-moss' : ''}">${t.done ? '✓' : ''}</span>
+                        <span class="truncate ${t.done ? 'line-through opacity-55' : ''}">${esc(t.text)}</span>
+                    </li>
+                `).join('');
+                const full = document.getElementById('fullTodoList');
+                full.innerHTML = todos.length === 0
+                    ? `<li class="text-inkSoft italic text-center py-3">Không còn việc nào dang dở.</li>`
+                    : todos.map(t => `
+                        <li class="flex items-center justify-between gap-2 border-b border-dashed border-inkSoft/25 pb-1.5">
+                            <button type="button" data-toggle-todo="${t.id}" class="flex items-center gap-2 text-left flex-1">
+                                <span class="w-5 h-5 rounded-sm border border-inkSoft/50 flex items-center justify-center text-xs shrink-0 ${t.done ? 'bg-moss text-paper border-moss' : ''}">${t.done ? '✓' : ''}</span>
+                                <span class="${t.done ? 'line-through opacity-55' : ''}">${esc(t.text)}</span>
+                            </button>
+                            <button type="button" data-del-todo="${t.id}" class="text-sm text-inkSoft hover:text-terracottaDark px-1.5">✕</button>
+                        </li>
+                    `).join('');
+                document.querySelectorAll('[data-toggle-todo]').forEach(el => {
+                    el.addEventListener('click', () => {
+                        const id = el.getAttribute('data-toggle-todo');
+                        todos = todos.map(x => String(x.id) === id ? { ...x, done: !x.done } : x);
+                        save(KEYS.todos, todos);
+                        renderTodos();
+                    });
+                });
+                document.querySelectorAll('[data-del-todo]').forEach(el => {
+                    el.addEventListener('click', () => {
+                        todos = todos.filter(x => String(x.id) !== el.getAttribute('data-del-todo'));
+                        save(KEYS.todos, todos);
+                        renderTodos();
+                    });
+                });
+            }
+            document.getElementById('openTodoBtn').addEventListener('click', () => { renderTodos(); openModal('todoModal'); });
+            document.getElementById('todoForm').addEventListener('submit', e => {
+                e.preventDefault();
+                const input = document.getElementById('todoInput');
+                const text = input.value.trim();
+                if (!text) return;
+                todos.push({ id: Date.now(), text, done: false });
+                save(KEYS.todos, todos);
+                input.value = '';
+                renderTodos();
+            });
+            renderTodos();
+
+            // ================= 4. HŨ SUY NGẪM =================
+            const defaultQuotes = [
+                'Sống chậm lại một chút, để nghe tiếng lòng mình rõ hơn.',
+                'Ở một mình không phải là cô đơn, mà là có trọn vẹn không gian cho chính mình.',
+                'Mỗi ngày bình dị đều đáng được nâng niu như một tách trà ấm.',
+                'Không cần vội vàng, hoa đúng mùa rồi sẽ nở.'
+            ];
+            let quotes = load(KEYS.quotes, defaultQuotes);
+            function drawRandomQuote() {
+                const q = quotes[Math.floor(Math.random() * quotes.length)] || defaultQuotes[0];
+                document.getElementById('jarQuoteText').textContent = `“${q}”`;
+            }
+            document.getElementById('openJarBtn').addEventListener('click', () => { drawRandomQuote(); openModal('jarModal'); });
+            document.getElementById('drawQuoteBtn').addEventListener('click', drawRandomQuote);
+            document.getElementById('addQuoteForm').addEventListener('submit', e => {
+                e.preventDefault();
+                const input = document.getElementById('newQuoteInput');
+                const val = input.value.trim();
+                if (!val) return;
+                quotes.push(val);
+                save(KEYS.quotes, quotes);
+                input.value = '';
+                document.getElementById('jarQuoteText').textContent = `“${val}”`;
+                showToast('Đã bỏ thêm một mảnh giấy mới vào hũ');
+            });
+
+            // ================= 5. LỊCH XÉ & ĐẾM NGƯỢC =================
+            const now = new Date();
+            let viewY = now.getFullYear(), viewM = now.getMonth();
+            let milestones = load(KEYS.milestones, []);
+            const weekdays = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+            document.getElementById('calTearMonth').textContent = `Tháng ${now.getMonth() + 1}, ${now.getFullYear()}`;
+            document.getElementById('calTearDay').textContent = now.getDate();
+            document.getElementById('calTearWeekday').textContent = weekdays[now.getDay()];
+
+            function renderCalendar() {
+                document.getElementById('calModalTitle').textContent = `Tháng ${viewM + 1}, ${viewY}`;
+                const grid = document.getElementById('calGrid');
+                grid.innerHTML = '';
+                const first = new Date(viewY, viewM, 1).getDay();
+                const offset = first === 0 ? 6 : first - 1;
+                const days = new Date(viewY, viewM + 1, 0).getDate();
+                for (let i = 0; i < offset; i++) grid.appendChild(document.createElement('div'));
+                for (let d = 1; d <= days; d++) {
+                    const ds = `${viewY}-${String(viewM + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                    const isToday = d === now.getDate() && viewM === now.getMonth() && viewY === now.getFullYear();
+                    const hasM = milestones.some(m => m.date === ds);
+                    const cell = document.createElement('div');
+                    cell.className = `py-1.5 rounded ${isToday ? 'bg-terracottaDark text-paper font-bold' : hasM ? 'bg-moss/25 font-semibold text-ink' : 'bg-paper/60 text-ink'}`;
+                    cell.textContent = d;
+                    grid.appendChild(cell);
+                }
+            }
+            function renderMilestones() {
+                milestones.sort((a, b) => a.date.localeCompare(b.date));
+                const list = document.getElementById('milestonesList');
+                const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                const upcoming = milestones.filter(m => new Date(m.date + 'T00:00:00') >= startToday);
+                if (upcoming.length > 0) {
+                    const diff = Math.round((new Date(upcoming[0].date + 'T00:00:00') - startToday) / 86400000);
+                    document.getElementById('calTearCountdown').textContent = diff === 0 ? 'Hôm nay!' : `Còn ${diff} ngày`;
+                } else {
+                    document.getElementById('calTearCountdown').textContent = 'Lịch & đếm ngược';
+                }
+                list.innerHTML = milestones.map(m => {
+                    const diff = Math.round((new Date(m.date + 'T00:00:00') - startToday) / 86400000);
+                    const tag = diff > 0 ? `Còn ${diff} ngày` : diff === 0 ? 'Hôm nay' : `Qua ${Math.abs(diff)} ngày`;
+                    return `<div class="p-2 rounded bg-paper border border-paperEdge flex justify-between items-center text-sm">
+                        <div><div class="font-medium text-ink">${esc(m.title)}</div><div class="text-xs text-terracottaDark">${m.date} · ${tag}</div></div>
+                        <button type="button" data-del-m="${m.id}" class="text-inkSoft hover:text-terracottaDark px-1">✕</button>
+                    </div>`;
+                }).join('') || `<p class="font-hand text-inkSoft italic">Chưa ghim ngày nào.</p>`;
+                list.querySelectorAll('[data-del-m]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        milestones = milestones.filter(x => String(x.id) !== btn.getAttribute('data-del-m'));
+                        save(KEYS.milestones, milestones);
+                        renderMilestones(); renderCalendar();
+                    });
+                });
+            }
+            document.getElementById('openCalendarBtn').addEventListener('click', () => { renderCalendar(); renderMilestones(); openModal('calendarModal'); });
+            document.getElementById('prevMonthBtn').addEventListener('click', () => { viewM--; if (viewM < 0) { viewM = 11; viewY--; } renderCalendar(); });
+            document.getElementById('nextMonthBtn').addEventListener('click', () => { viewM++; if (viewM > 11) { viewM = 0; viewY++; } renderCalendar(); });
+            document.getElementById('milestoneForm').addEventListener('submit', e => {
+                e.preventDefault();
+                const title = document.getElementById('milestoneTitle').value.trim();
+                const date = document.getElementById('milestoneDate').value;
+                if (!title || !date) return;
+                milestones.push({ id: Date.now(), title, date });
+                save(KEYS.milestones, milestones);
+                document.getElementById('milestoneTitle').value = '';
+                renderMilestones(); renderCalendar();
+            });
+            renderMilestones();
+
+            // ================= 6. CHỒNG SÁCH CŨ =================
+            let shelf = load(KEYS.shelf, []);
+            function renderShelf() {
+                document.getElementById('deskShelfCount').textContent = `${shelf.length} cuốn & trích dẫn`;
+                const list = document.getElementById('shelfList');
+                list.innerHTML = shelf.map(s => `
+                    <div class="p-3 rounded bg-paper border border-paperEdge flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[11px] uppercase tracking-wider px-2 py-0.5 rounded bg-moss/15 text-moss font-serif">${esc(s.cat)}</span>
+                            <p class="font-hand text-xl text-ink mt-1">${esc(s.text)}</p>
+                        </div>
+                        <button type="button" data-del-s="${s.id}" class="text-inkSoft hover:text-terracottaDark px-2">✕</button>
+                    </div>
+                `).join('') || `<p class="font-hand text-lg text-inkSoft italic text-center py-4">Chồng sách còn đang trống.</p>`;
+                list.querySelectorAll('[data-del-s]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        shelf = shelf.filter(x => String(x.id) !== btn.getAttribute('data-del-s'));
+                        save(KEYS.shelf, shelf); renderShelf();
+                    });
+                });
+            }
+            document.getElementById('openShelfBtn').addEventListener('click', () => { renderShelf(); openModal('shelfModal'); });
+            document.getElementById('shelfForm').addEventListener('submit', e => {
+                e.preventDefault();
+                const inp = document.getElementById('shelfInput');
+                const text = inp.value.trim();
+                if (!text) return;
+                shelf.unshift({ id: Date.now(), text, cat: document.getElementById('shelfCat').value });
+                save(KEYS.shelf, shelf); inp.value = ''; renderShelf();
+            });
+            renderShelf();
+
+            // ================= 7. KHUNG ẢNH POLAROID =================
+            let polaroid = load(KEYS.polaroid, { img: '', caption: 'Chiều nắng nhạt...' });
+            function renderPolaroid() {
+                const deskImg = document.getElementById('deskPolaroidImg');
+                const deskPh = document.getElementById('deskPolaroidPlaceholder');
+                const modImg = document.getElementById('modalPolaroidImg');
+                const modEmpty = document.getElementById('modalPolaroidEmpty');
+                if (polaroid.img) {
+                    deskImg.src = polaroid.img; deskImg.classList.remove('hidden'); deskPh.classList.add('hidden');
+                    modImg.src = polaroid.img; modImg.classList.remove('hidden'); modEmpty.classList.add('hidden');
+                }
+                document.getElementById('deskPolaroidCaption').textContent = polaroid.caption || 'Chiều nắng nhạt...';
+                document.getElementById('modalPolaroidCapPreview').textContent = polaroid.caption || 'Chiều nắng nhạt...';
+                document.getElementById('polaroidCaptionInput').value = polaroid.caption || '';
+            }
+            document.getElementById('openPolaroidBtn').addEventListener('click', () => { renderPolaroid(); openModal('polaroidModal'); });
+            document.getElementById('polaroidFile').addEventListener('change', e => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    polaroid.img = ev.target.result;
+                    save(KEYS.polaroid, polaroid);
+                    renderPolaroid();
+                };
+                reader.readAsDataURL(file);
+            });
+            document.getElementById('polaroidForm').addEventListener('submit', e => {
+                e.preventDefault();
+                polaroid.caption = document.getElementById('polaroidCaptionInput').value.trim();
+                save(KEYS.polaroid, polaroid);
+                renderPolaroid();
+                closeModal('polaroidModal');
+                showToast('Đã ghim tấm ảnh Polaroid lên bàn');
+            });
+            renderPolaroid();
+
+            // ================= 8. ĐỒNG HỒ CÁT POMODORO =================
+            let pomoMode = 25, pomoSec = 25 * 60, pomoInt = null;
+            function bellChime() {
+                try {
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    const osc = ctx.createOscillator(), g = ctx.createGain();
+                    osc.type = 'sine'; osc.frequency.setValueAtTime(528, ctx.currentTime);
+                    g.gain.setValueAtTime(0.001, ctx.currentTime);
+                    g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + 0.04);
+                    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 2.4);
+                    osc.connect(g); g.connect(ctx.destination);
+                    osc.start(); osc.stop(ctx.currentTime + 2.5);
+                } catch {}
+            }
+            function renderPomo() {
+                const m = String(Math.floor(pomoSec / 60)).padStart(2, '0');
+                const s = String(pomoSec % 60).padStart(2, '0');
+                document.getElementById('deskPomoTime').textContent = `${m}:${s}`;
+                document.getElementById('pomoModalDisplay').textContent = `${m}:${s}`;
+            }
+            function resetPomo(mins) {
+                clearInterval(pomoInt); pomoInt = null; pomoMode = mins; pomoSec = mins * 60;
+                document.getElementById('pomoStartBtn').textContent = 'Bắt đầu';
+                document.getElementById('deskPomoState').textContent = mins === 25 ? 'Tập trung nhẹ' : 'Nghỉ ngắn';
+                document.getElementById('pomoMode25').className = mins === 25 ? 'px-4 py-1.5 rounded-full bg-terracotta text-paper font-serif text-xs' : 'px-4 py-1.5 rounded-full text-inkSoft font-serif text-xs';
+                document.getElementById('pomoMode5').className = mins === 5 ? 'px-4 py-1.5 rounded-full bg-moss text-paper font-serif text-xs' : 'px-4 py-1.5 rounded-full text-inkSoft font-serif text-xs';
+                renderPomo();
+            }
+            document.getElementById('openPomodoroBtn').addEventListener('click', () => openModal('pomodoroModal'));
+            document.getElementById('pomoMode25').addEventListener('click', () => resetPomo(25));
+            document.getElementById('pomoMode5').addEventListener('click', () => resetPomo(5));
+            document.getElementById('pomoResetBtn').addEventListener('click', () => resetPomo(pomoMode));
+            document.getElementById('pomoStartBtn').addEventListener('click', () => {
+                if (pomoInt) {
+                    clearInterval(pomoInt); pomoInt = null;
+                    document.getElementById('pomoStartBtn').textContent = 'Tiếp tục';
+                    document.getElementById('deskPomoState').textContent = 'Đang tạm dừng';
+                } else {
+                    document.getElementById('pomoStartBtn').textContent = 'Tạm dừng';
+                    document.getElementById('deskPomoState').textContent = pomoMode === 25 ? 'Đang chạy...' : 'Đang nghỉ...';
+                    pomoInt = setInterval(() => {
+                        if (pomoSec > 0) { pomoSec--; renderPomo(); }
+                        else {
+                            clearInterval(pomoInt); pomoInt = null;
+                            document.getElementById('pomoStartBtn').textContent = 'Bắt đầu';
+                            document.getElementById('deskPomoState').textContent = 'Hết giờ!';
+                            bellChime();
+                            showToast('Đồng hồ cát đã chạy xong!');
+                        }
+                    }, 1000);
+                }
+            });
+
+            // ================= 9. TÂM TRẠNG & THÓI QUEN =================
+            const MOODS = [
+                { k: 'peace', e: '🌿', l: 'An yên' },
+                { k: 'tired', e: '🍵', l: 'Hơi mệt' },
+                { k: 'think', e: '🌙', l: 'Nhiều suy nghĩ' },
+                { k: 'focus', e: '📚', l: 'Chăm chỉ' }
+            ];
+            const HABITS = ['Uống đủ nước ấm', 'Đọc sách 15 phút', 'Viết vài dòng nhật ký', 'Ngủ sớm'];
+            let moods = load(KEYS.moods, {}), habits = load(KEYS.habits, {});
+            function renderMood() {
+                const tk = todayKey();
+                const cur = moods[tk];
+                const found = MOODS.find(x => x.k === cur);
+                document.getElementById('deskMoodEmoji').textContent = found ? found.e : '🌿';
+                document.getElementById('moodChoices').innerHTML = MOODS.map(m => `
+                    <button type="button" data-mood="${m.k}" class="p-3 rounded border text-center ${cur === m.k ? 'bg-moss text-paper border-moss' : 'bg-paper border-paperEdge text-ink'}">
+                        <div class="text-2xl">${m.e}</div><div class="font-hand text-base">${m.l}</div>
+                    </button>
+                `).join('');
+                document.querySelectorAll('[data-mood]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        moods[tk] = btn.getAttribute('data-mood');
+                        save(KEYS.moods, moods); renderMood();
+                    });
+                });
+                const th = habits[tk] || HABITS.map(() => false);
+                const done = th.filter(Boolean).length;
+                document.getElementById('deskHabitLabel').textContent = `${done}/${HABITS.length} thói quen`;
+                document.getElementById('habitList').innerHTML = HABITS.map((h, i) => `
+                    <button type="button" data-hab="${i}" class="w-full flex items-center gap-3 p-2.5 rounded border text-left font-hand text-lg ${th[i] ? 'bg-moss/20 border-moss text-ink' : 'bg-paper border-paperEdge text-inkSoft'}">
+                        <span class="w-5 h-5 rounded-sm border flex items-center justify-center text-xs ${th[i] ? 'bg-moss text-paper border-moss' : 'border-inkSoft/40'}">${th[i] ? '✓' : ''}</span>
+                        ${h}
+                    </button>
+                `).join('');
+                document.querySelectorAll('[data-hab]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const idx = Number(btn.getAttribute('data-hab'));
+                        th[idx] = !th[idx]; habits[tk] = th;
+                        save(KEYS.habits, habits); renderMood();
+                    });
+                });
+            }
+            document.getElementById('openMoodBtn').addEventListener('click', () => { renderMood(); openModal('moodModal'); });
+            renderMood();
+
+            // ================= 10. TÁCH TRÀ & TIẾNG MƯA RƠI (Web Audio API) =================
+            const teaMsgs = [
+                'Uống một ngụm trà ấm nhé...',
+                'Thả lỏng hai vai xuống một chút nào.',
+                'Hôm nay bạn đã làm rất tốt rồi.'
+            ];
+            let teaIdx = 0;
+            document.getElementById('teaBtn').addEventListener('click', () => {
+                showToast(teaMsgs[teaIdx % teaMsgs.length]); teaIdx++;
+            });
+
+            let rainCtx = null, rainSource = null, rainOn = false;
+            document.getElementById('rainToggleBtn').addEventListener('click', () => {
+                const btn = document.getElementById('rainToggleBtn');
+                if (!rainOn) {
+                    try {
+                        rainCtx = new (window.AudioContext || window.webkitAudioContext)();
+                        const bufferSize = 2 * rainCtx.sampleRate;
+                        const buffer = rainCtx.createBuffer(1, bufferSize, rainCtx.sampleRate);
+                        const data = buffer.getChannelData(0);
+                        let lastOut = 0;
+                        for (let i = 0; i < bufferSize; i++) {
+                            const white = Math.random() * 2 - 1;
+                            data[i] = (lastOut + (0.02 * white)) / 1.02;
+                            lastOut = data[i];
+                            data[i] *= 0.8;
+                        }
+                        rainSource = rainCtx.createBufferSource();
+                        rainSource.buffer = buffer;
+                        rainSource.loop = true;
+                        const filter = rainCtx.createBiquadFilter();
+                        filter.type = 'lowpass';
+                        filter.frequency.value = 620;
+                        const gain = rainCtx.createGain();
+                        gain.gain.value = 0.28;
+                        rainSource.connect(filter); filter.connect(gain); gain.connect(rainCtx.destination);
+                        rainSource.start();
+                        rainOn = true;
+                        btn.textContent = '⏹ Tắt mưa';
+                        btn.classList.replace('bg-moss', 'bg-terracotta');
+                        showToast('Tiếng mưa rơi êm dịu đã bật');
+                    } catch {}
+                } else {
+                    try { rainSource.stop(); rainCtx.close(); } catch {}
+                    rainOn = false;
+                    btn.textContent = '🌧 Bật mưa';
+                    btn.classList.replace('bg-terracotta', 'bg-moss');
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
